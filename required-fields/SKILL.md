@@ -1,3 +1,8 @@
+---
+name: required-fields
+description: Self-contained guide for marking required/optional form fields and presenting validation errors - patterns and trade-offs, how Apple, Google, Microsoft, GOV.UK, IBM, Shopify and Atlassian do it, WCAG 3.3.x, and a SwiftUI field component. Use when designing, building or reviewing forms. Requires no internet access.
+---
+
 # Required fields & error presentation
 
 How to show that a field is required, and what to do when the user gets it wrong. This file covers the options, how large companies' design systems handle it, and a recommendation for iOS apps.

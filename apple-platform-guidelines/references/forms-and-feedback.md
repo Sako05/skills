@@ -60,7 +60,7 @@ A "Saved!" alert adds a tap and no information. The HIG reserves alerts for impo
 - Error message under the field: what's wrong and how to fix it ("Phone number must have 10 digits"). Use text + icon, not only red color. Announce for VoiceOver (`AccessibilityNotification.Announcement`).
 - Disable Save until required fields are filled **or** allow tapping and highlight what's missing — both are accepted; be consistent. If disabled, it must be obvious why.
 - Server errors: map to the right field when possible; otherwise an alert with a clear message and "Try Again".
-- For the options for marking required fields, how large companies do it, and a reusable SwiftUI field, see [required-fields.md](required-fields.md).
+- For the options for marking required fields, how large companies do it, and a reusable SwiftUI field, see the separate `required-fields` skill in this repo.
 
 ## Saving & loading states
 
