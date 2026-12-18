@@ -24,6 +24,7 @@ Read the file that matches the task before answering. Several may apply.
 |---|---|
 | [references/human-interface-guidelines.md](references/human-interface-guidelines.md) | Layout, navigation, Liquid Glass, typography, color, icons, modality, alerts |
 | [references/forms-and-feedback.md](references/forms-and-feedback.md) | Forms, input, validation, save/submit flows, confirmations, errors, loading, haptics |
+| [references/required-fields.md](references/required-fields.md) | Marking required/optional fields, inline error presentation, how Apple/Google/Microsoft/GOV.UK etc. do it, WCAG 3.3.x |
 | [references/accessibility.md](references/accessibility.md) | VoiceOver, Dynamic Type, contrast, motion, touch targets, testing |
 | [references/app-review-guidelines.md](references/app-review-guidelines.md) | Preparing a submission, common rejections, recent rule changes |
 | [references/privacy-and-permissions.md](references/privacy-and-permissions.md) | Permissions, purpose strings, privacy manifest, ATT, account deletion, sign-in |
