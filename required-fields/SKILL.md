@@ -1,6 +1,6 @@
 ---
 name: required-fields
-description: Self-contained guide for marking required/optional form fields and presenting validation errors - patterns and trade-offs, how Apple, Google, Microsoft, GOV.UK, IBM, Shopify and Atlassian do it, WCAG 3.3.x, and a SwiftUI field component. Use when designing, building or reviewing forms. Requires no internet access.
+description: Self-contained guide for marking required/optional form fields and presenting validation errors - patterns and trade-offs, how Apple, Google, Microsoft, GOV.UK, IBM, Shopify and Atlassian do it, WCAG 3.3.x, handling several errors at once, screenshots, and SwiftUI and HTML examples. Use when designing, building or reviewing forms. Requires no internet access.
 ---
 
 # Required fields & error presentation
@@ -64,6 +64,39 @@ Public-sector apps in Sweden must meet WCAG 2.1 AA (EN 301 549). These criteria 
 - **1.4.1 Use of Color** and **4.1.3 Status Messages:** errors are announced to screen readers.
 
 For a government agency app, **pattern B or C combined with F** (an enabled button, validation on submit, focus moved to the first error) is the safest choice.
+
+---
+
+## 3b. Several required fields at once
+
+1. **Show every error at once** when the user taps Submit. Never reveal them one at a time.
+2. **Move focus**: to the first invalid field (Apple, Material), or to the error summary (GOV.UK, long forms). The summary links each error to its field.
+3. **Count the errors** ("3 fält behöver rättas") near the button, so the user knows how much is left even when fields are off screen. Announce the count to VoiceOver.
+4. **Fix live**: once a field has shown an error, re-validate on every change and remove the error the moment it's valid. The counter goes down.
+5. **One message per field**: show "empty" before "wrong format", never both.
+6. **Keep the button enabled** for forms with more than a few fields, because a disabled button can't explain which of five fields is the problem.
+7. **Mark the minority**: when almost everything is required, label only the few optional fields "(valfritt)".
+
+---
+
+## 3c. What it looks like
+
+Screenshots come from [`examples/web/required-fields-demo.html`](examples/web/required-fields-demo.html): a clickable demo with all three styles. Download it and open it in a browser, or add `?style=apple|material|gov&errors=1` to the URL.
+
+| Before submit (Apple) | Apple: all fields empty | Apple: wrong format |
+|---|---|---|
+| ![Apple, empty form](images/apple-empty.png) | ![Apple, four errors](images/apple-errors.png) | ![Apple, format errors](images/apple-format-errors.png) |
+
+| Material 3 | GOV.UK (error summary) |
+|---|---|
+| ![Material errors](images/material-errors.png) | ![GOV.UK errors with summary](images/gov-errors.png) |
+
+### Code
+
+| File | What it shows |
+|---|---|
+| [`examples/swiftui/RegistrationForm.swift`](examples/swiftui/RegistrationForm.swift) | SwiftUI `Form` with several required fields. Fortsätt validates all fields, shows inline errors and a counter, focuses the first error, announces to VoiceOver and gives error haptics. Errors clear live. |
+| [`examples/web/required-fields-demo.html`](examples/web/required-fields-demo.html) | Plain HTML/CSS/JS for all three styles. Uses `aria-invalid`, `aria-describedby`, `aria-required`, a focusable error summary with `role="alert"` and visually hidden "Fel:" prefixes. |
 
 ---
 

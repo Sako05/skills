@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obligatoriska fält – Apple, Material och GOV.UK</title>
+<style>
+  :root {
+    --bg: #f2f2f7; --card: #fff; --text: #1c1c1e; --muted: #6c6c70;
+    --line: #d1d1d6; --danger: #d70015; --ok: #248a3d; --accent: #007aff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e5e5ea; color: var(--text); display: flex; justify-content: center; padding: 24px 12px; }
+  .wrap { width: 375px; }
+  .seg { display: flex; gap: 4px; background: #d8d8dc; border-radius: 9px; padding: 2px; margin-bottom: 12px; }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 7px 0; border-radius: 7px; font: inherit; font-size: 13px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #fff; font-weight: 600; }
+  .screen { background: var(--bg); border-radius: 28px; padding: 20px 16px 24px; min-height: 640px; }
+  h1 { font-size: 17px; text-align: center; margin: 0 0 16px; }
+  input { font: inherit; font-size: 16px; width: 100%; color: var(--text); }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .cta { width: 100%; height: 50px; margin-top: 20px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+  .ok { color: var(--ok); text-align: center; font-size: 14px; margin-top: 10px; min-height: 1em; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .icon { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  /* Apple: grouped inset list */
+  .a-group { background: var(--card); border-radius: 10px; overflow: hidden; }
+  .a-row { padding: 11px 16px; border-bottom: .5px solid var(--line); margin-left: 0; }
+  .a-row:last-child { border-bottom: 0; }
+  .a-line { display: flex; align-items: center; gap: 10px; }
+  .a-line label { width: 112px; flex-shrink: 0; font-size: 16px; }
+  .a-line input { border: 0; padding: 0; background: transparent; }
+  .a-line input:focus { outline: none; }
+  .a-row.has-error label { color: var(--danger); }
+  .a-err { display: flex; gap: 4px; color: var(--danger); font-size: 13px; margin: 6px 0 0 122px; }
+  .a-count { display: flex; gap: 6px; color: var(--danger); font-size: 13px; padding: 8px 16px 0; }
+
+  /* Material 3: outlined text fields */
+  .m-field { margin-bottom: 14px; }
+  .m-field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .m-box { position: relative; }
+  .m-box input { border: 1px solid #79747e; border-radius: 4px; padding: 13px 40px 13px 14px; background: var(--card); }
+  .m-field.has-error label { color: #b3261e; }
+  .m-field.has-error input { border: 2px solid #b3261e; padding: 12px 39px 12px 13px; }
+  .m-box .icon { position: absolute; right: 12px; top: 15px; width: 20px; height: 20px; color: #b3261e; }
+  .m-err { color: #b3261e; font-size: 12px; margin: 4px 0 0 14px; }
+  .m-note { font-size: 12px; color: var(--muted); }
+
+  /* GOV.UK */
+  .g-summary { border: 4px solid #d4351c; background: #fff; padding: 14px; margin-bottom: 18px; }
+  .g-summary:focus { outline: 3px solid #fd0; }
+  .g-summary h2 { font-size: 18px; margin: 0 0 8px; }
+  .g-summary a { display: block; color: #d4351c; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .g-field { margin-bottom: 16px; }
+  .g-field label { display: block; font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .g-field input { border: 2px solid #0b0c0c; border-radius: 0; padding: 8px; background: #fff; }
+  .g-field input:focus { outline: 3px solid #fd0; box-shadow: inset 0 0 0 2px; }
+  .g-field.has-error { border-left: 5px solid #d4351c; padding-left: 12px; }
+  .g-field.has-error input { border-color: #d4351c; }
+  .g-err { color: #d4351c; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="seg" role="group" aria-label="Stil">
+    <button data-style="apple" aria-pressed="true">Apple</button>
+    <button data-style="material" aria-pressed="false">Material</button>
+    <button data-style="gov" aria-pressed="false">GOV.UK</button>
+  </div>
+  <div class="screen">
+    <h1>Registrering</h1>
+    <form id="form" novalidate>
+      <div id="summary"></div>
+      <div id="fields"></div>
+      <button class="cta" type="submit">Fortsätt</button>
+      <div class="ok" id="ok" role="status"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+const ICON = '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg>';
+
+const FIELDS = [
+  { id: 'name',  label: 'Namn',          required: true,  autocomplete: 'name',
+    validate: v => v.trim() ? '' : 'Ange ditt namn' },
+  { id: 'pnr',   label: 'Personnummer',  required: true,  inputmode: 'numeric', placeholder: 'ÅÅÅÅMMDD-XXXX',
+    validate: v => !v.trim() ? 'Ange ditt personnummer'
+                 : v.replace(/\D/g, '').length !== 12 ? 'Personnumret ska ha 12 siffror' : '' },
+  { id: 'phone', label: 'Telefon',       required: true,  inputmode: 'tel', autocomplete: 'tel', type: 'tel',
+    validate: v => !v.trim() ? 'Ange ditt telefonnummer'
+                 : v.replace(/\D/g, '').length < 8 ? 'Telefonnumret ska ha minst 8 siffror' : '' },
+  { id: 'email', label: 'E-post',        required: true,  inputmode: 'email', autocomplete: 'email', type: 'email',
+    validate: v => !v.trim() ? 'Ange din e-postadress'
+                 : /^\S+@\S+\.\S+$/.test(v) ? '' : 'Ange en e-postadress som namn@exempel.se' },
+  { id: 'note',  label: 'Meddelande',    required: false,
+    validate: () => '' },
+];
+
+const params = new URLSearchParams(location.search);
+let style = params.get('style') || 'apple';
+let submitted = params.get('errors') === '1';
+const values = Object.fromEntries(FIELDS.map(f => [f.id, params.get(f.id) || '']));
+
+const errorFor = f => submitted ? f.validate(values[f.id]) : '';
+const errors = () => FIELDS.filter(errorFor);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function input(f, err, extraPlaceholder) {
+  const ph = f.placeholder || extraPlaceholder || '';
+  return `<input id="${f.id}" name="${f.id}" value="${esc(values[f.id])}"
+    type="${f.type || 'text'}" ${f.inputmode ? `inputmode="${f.inputmode}"` : ''}
+    ${f.autocomplete ? `autocomplete="${f.autocomplete}"` : ''}
+    ${ph ? `placeholder="${ph}"` : ''} ${f.required ? 'aria-required="true"' : ''}
+    ${err ? `aria-invalid="true" aria-describedby="${f.id}-err"` : ''}>`;
+}
+
+const renderers = {
+  apple() {
+    const list = FIELDS.map(f => {
+      const err = errorFor(f);
+      return `<div class="a-row ${err ? 'has-error' : ''}">
+        <div class="a-line"><label for="${f.id}">${f.label}</label>${input(f, err, f.required ? 'Obligatoriskt' : 'Valfritt')}</div>
+        ${err ? `<div class="a-err" id="${f.id}-err">${ICON}<span>${err}</span></div>` : ''}
+      </div>`;
+    }).join('');
+    const n = errors().length;
+    return `<div class="a-group">${list}</div>` +
+      (n ? `<div class="a-count">${ICON}<span>${n === 1 ? '1 fält behöver rättas' : n + ' fält behöver rättas'}</span></div>` : '');
+  },
+  material() {
+    return FIELDS.map(f => {
+      const err = errorFor(f);
+      return `<div class="m-field ${err ? 'has-error' : ''}">
+        <label for="${f.id}">${f.label}${f.required ? '*' : ''}</label>
+        <div class="m-box">${input(f, err)}${err ? ICON : ''}</div>
+        ${err ? `<div class="m-err" id="${f.id}-err">${err}</div>` : ''}
+      </div>`;
+    }).join('') + '<div class="m-note">* obligatoriskt</div>';
+  },
+  gov() {
+    return FIELDS.map(f => {
+      const err = errorFor(f);
+      return `<div class="g-field ${err ? 'has-error' : ''}">
+        <label for="${f.id}">${f.label}${f.required ? '' : ' (valfritt)'}</label>
+        ${err ? `<div class="g-err" id="${f.id}-err"><span class="sr-only">Fel: </span>${err}</div>` : ''}
+        ${input(f, err)}
+      </div>`;
+    }).join('');
+  },
+};
+
+function render(keepFocusId) {
+  const errs = errors();
+  document.getElementById('summary').innerHTML = style === 'gov' && errs.length
+    ? `<div class="g-summary" id="g-summary" role="alert" tabindex="-1">
+         <h2>Det finns ${errs.length} problem</h2>
+         ${errs.map(f => `<a href="#${f.id}">${errorFor(f)}</a>`).join('')}
+       </div>` : '';
+  document.getElementById('fields').innerHTML = renderers[style]();
+  document.querySelectorAll('#fields input').forEach(el =>
+    el.addEventListener('input', () => {
+      values[el.id] = el.value;
+      document.getElementById('ok').textContent = '';
+      render(el.id);
+    }));
+  if (keepFocusId) {
+    const el = document.getElementById(keepFocusId);
+    el.focus();
+    el.setSelectionRange?.(el.value.length, el.value.length);
+  }
+}
+
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  submitted = true;
+  render();
+  const errs = errors();
+  if (!errs.length) { document.getElementById('ok').textContent = 'Skickat – inga fel'; return; }
+  if (style === 'gov') document.getElementById('g-summary').focus();
+  else document.getElementById(errs[0].id).focus();
+});
+
+document.getElementById('summary').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  e.preventDefault();
+  document.querySelector(a.getAttribute('href')).focus();
+});
+
+document.querySelector('.seg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  style = b.dataset.style;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+
+document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.style === style));
+render();
+</script>
+</body>
+</html>
